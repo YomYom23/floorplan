@@ -10,8 +10,9 @@ const plugin = readJson(path.join(REPO, '.claude-plugin', 'plugin.json'));
 const marketplace = readJson(path.join(REPO, '.claude-plugin', 'marketplace.json'));
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 
+// a fork's own build may add a pre-release tag (0.11.0-arch.1), as semantic versioning allows
 test('the plugin version is a semantic version', () => {
-  assert.match(plugin.version, /^\d+\.\d+\.\d+$/);
+  assert.match(plugin.version, /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/);
 });
 
 test('the marketplace lists this plugin, from this repo', () => {
@@ -37,7 +38,8 @@ test('the Codex marketplace lists this plugin, from this repo', () => {
 });
 
 test('the README version badge matches plugin.json', () => {
-  assert.match(read('README.md'), new RegExp(`badge/version-${plugin.version.replaceAll('.', '\\.')}-`));
+  // the badge service writes a "-" in a value as "--"
+  assert.match(read('README.md'), new RegExp(`badge/version-${plugin.version.replaceAll('.', '\\.').replaceAll('-', '--')}-`));
 });
 
 test('the changelog has an entry for this version', () => {
